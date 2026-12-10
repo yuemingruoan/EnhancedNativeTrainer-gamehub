@@ -1,0 +1,275 @@
+/*
+Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+http://dev-c.com
+(C) Alexander Blade 2015
+
+It is now part of the Enhanced Native Trainer project.
+https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+(C) Rob Pridham and fellow contributors 2015
+*/
+
+#include "teleportation.h"
+#include "drive_to_marker.h"
+#include "misc.h"
+#include "skins.h"
+#include "vehicles.h"
+#include "..\ui_support\menu_functions.h"
+#include "..\debug\debuglog.h"
+#include "..\ent-enums.h"
+#include "script.h"
+#include <iostream>   // std::cout
+#include <string>     // std::string, std::stof
+
+// Drive to marker
+float planecurrspeed = 0;
+float curr_roll = -1;
+float curr_pitch = -1;
+float curr_yaw = -1;
+bool landing = false;
+bool landing_gear_off = false;
+bool featureLandAtDestination = true;
+Vector3 coords_marker_to_drive_to, speed, driving_reverse;
+Ped driver_to_marker_pilot;
+bool blipFound = false;
+bool reverse_check = false;
+bool altitude_reached = false;
+bool marker_been_set = false;
+bool blipDriveFound = false;
+bool reverse = true;
+Vehicle curr_veh;
+Hash driverPed_tomarker;
+int driving_style = 4;
+int SinceDriverStop_secs_passed = 0;
+int SinceDriverStop_secs_curr = 0;
+int DriverStop_seconds = 0;
+int Driver2Stop_seconds = 0; 
+Blip myChauffeurBlip = -1;
+int temp_dist = -1;
+//
+
+int TelChauffeurIndex = 3;
+int TelChauffeur_speed_IndexN = 1;
+int TelChauffeur_altitude_Index = 5;
+int TelChauffeur_drivingstyles_Index = 0;
+
+////////////////////////////////// DRIVE TO MARKER ////////////////////////////////////
+Vector3 get_blip_marker() {
+	static Vector3 zero;
+	Vector3 coords;
+
+	blipFound = false;
+	// search for marker blip
+	int blipIterator = HUD::GET_WAYPOINT_BLIP_ENUM_ID();
+	for (Blip i = HUD::GET_FIRST_BLIP_INFO_ID(blipIterator); HUD::DOES_BLIP_EXIST(i) != 0; i = HUD::GET_NEXT_BLIP_INFO_ID(blipIterator)) {
+		if (HUD::GET_BLIP_INFO_ID_TYPE(i) == 4) {
+			coords = HUD::GET_BLIP_INFO_ID_COORD(i);
+			blipFound = true;
+			break;
+		}
+	}
+	if (blipFound) {
+		return coords;
+	}
+
+	set_status_text(tr("TeleportMenu.MapMarkerIsnTSet", "Map marker isn't set"));
+	return zero;
+}
+
+void drive_to_marker()
+{
+	Player playerPed = PLAYER::PLAYER_PED_ID();
+	curr_veh = PED::GET_VEHICLE_PED_IS_IN(playerPed, false);
+	speed = ENTITY::GET_ENTITY_VELOCITY(curr_veh);
+	driving_reverse = ENTITY::GET_ENTITY_SPEED_VECTOR(curr_veh, true);
+
+	if (speed.x < 0) speed.x = speed.x * -1;
+	if (speed.y < 0) speed.y = speed.y * -1;
+
+	Vector3 my_coords = ENTITY::GET_ENTITY_COORDS(playerPed, 1);
+	int tempdistance_x = (my_coords.x - coords_marker_to_drive_to.x);
+	int tempdistance_y = (my_coords.y - coords_marker_to_drive_to.y);
+	if (tempdistance_x < 0) tempdistance_x = (tempdistance_x * -1);
+	if (tempdistance_y < 0) tempdistance_y = (tempdistance_y * -1);
+
+	float dist_to_land_diff = BUILTIN::VDIST(my_coords.x, my_coords.y, my_coords.z, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z);
+
+	if (PED::IS_PED_IN_ANY_VEHICLE(playerPed, false)) {
+		coords_marker_to_drive_to = get_blip_marker();
+
+		if (blipFound == true) {
+			Ped me_at_the_wheel = VEHICLE::GET_PED_IN_VEHICLE_SEAT(curr_veh, -1, FALSE);
+			Ped Passenger_Driver = VEHICLE::GET_PED_IN_VEHICLE_SEAT(curr_veh, 0, FALSE);
+			
+			if (me_at_the_wheel == playerPed) {
+				TASK::TASK_LEAVE_VEHICLE(Passenger_Driver, curr_veh, 16);
+				WAIT(10); // 1000
+				PED::SET_PED_INTO_VEHICLE(me_at_the_wheel, curr_veh, 0);
+			}
+
+			Vector3 spawn_coords_for_pilot = ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(PLAYER::PLAYER_PED_ID(), 0.0, 5.0, 0.0);
+
+			char *cstr = new char[SKINS_GENERAL_VALUES[TelChauffeurIndex].length() + 1];
+			strcpy(cstr, SKINS_GENERAL_VALUES[TelChauffeurIndex].c_str());
+			driverPed_tomarker = MISC::GET_HASH_KEY(cstr);
+			delete[] cstr;
+
+			STREAMING::REQUEST_MODEL(driverPed_tomarker);
+			while (!STREAMING::HAS_MODEL_LOADED(driverPed_tomarker)) {
+				make_periodic_feature_call();
+				WAIT(0);
+			}
+
+			if (VEHICLE::IS_VEHICLE_SEAT_FREE(curr_veh, -1, FALSE)) driver_to_marker_pilot = PED::CREATE_PED(25, driverPed_tomarker, spawn_coords_for_pilot.x, spawn_coords_for_pilot.y, spawn_coords_for_pilot.z, 0, false, false);
+
+			TASK::CLEAR_PED_TASKS(driver_to_marker_pilot);
+
+			while (!NETWORK::NETWORK_HAS_CONTROL_OF_ENTITY(curr_veh)) {
+				make_periodic_feature_call();
+				NETWORK::NETWORK_REQUEST_CONTROL_OF_ENTITY(curr_veh);
+				WAIT(0);
+			}
+
+			PED::SET_PED_INTO_VEHICLE(driver_to_marker_pilot, curr_veh, -1);
+		}
+
+		MISC::GET_GROUND_Z_FOR_3D_COORD(coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, &coords_marker_to_drive_to.z, FALSE, FALSE);
+		coords_marker_to_drive_to.z += 3.0;
+
+		if (speed.x < 5 && speed.y < 5 && reverse == true) {
+			reverse_check = false;
+			SinceDriverStop_secs_passed = clock() / CLOCKS_PER_SEC;
+			if (((clock() / CLOCKS_PER_SEC) - SinceDriverStop_secs_curr) != 0) {
+				DriverStop_seconds = DriverStop_seconds + 1;
+				SinceDriverStop_secs_curr = SinceDriverStop_secs_passed;
+			}
+			if (DriverStop_seconds > -1 && DriverStop_seconds < 1) driving_style = 1024; // 2
+			if (DriverStop_seconds > 2 && DriverStop_seconds < 6) driving_style = TEL_CHAUFFEUR_DRIVINGSTYLES_VALUES[TelChauffeur_drivingstyles_Index];
+			if (DriverStop_seconds > 5) DriverStop_seconds = 0;
+		}
+
+		if ((driving_reverse.x < 5) && (driving_reverse.y < 5) && reverse == false) {
+			SinceDriverStop_secs_passed = clock() / CLOCKS_PER_SEC;
+			if (((clock() / CLOCKS_PER_SEC) - SinceDriverStop_secs_curr) != 0) {
+				DriverStop_seconds = DriverStop_seconds + 1;
+				SinceDriverStop_secs_curr = SinceDriverStop_secs_passed;
+			}
+			if (DriverStop_seconds > 5) {
+				reverse = true;
+				DriverStop_seconds = 0;
+			}
+		}
+
+		if ((driving_reverse.x < 5) && (driving_reverse.y < 5)) {
+			SinceDriverStop_secs_passed = clock() / CLOCKS_PER_SEC;
+			if (((clock() / CLOCKS_PER_SEC) - SinceDriverStop_secs_curr) != 0) {
+				Driver2Stop_seconds = Driver2Stop_seconds + 1;
+				SinceDriverStop_secs_curr = SinceDriverStop_secs_passed;
+			}
+			if (Driver2Stop_seconds > 8) {
+				driving_style = TEL_CHAUFFEUR_DRIVINGSTYLES_VALUES[TelChauffeur_drivingstyles_Index];
+				Driver2Stop_seconds = 0;
+			}
+		}
+
+		if ((driving_reverse.x < -2) && (driving_reverse.y < -2) && reverse_check == false) {
+			driving_style = TEL_CHAUFFEUR_DRIVINGSTYLES_VALUES[TelChauffeur_drivingstyles_Index];
+			DriverStop_seconds = 0;
+			reverse = false;
+		}
+
+		if ((speed.x > 10) || (speed.y > 10)) {
+			reverse = true;
+			reverse_check = true;
+		}
+
+		if (!PED::IS_PED_IN_ANY_HELI(playerPed) && !PED::IS_PED_IN_ANY_PLANE(playerPed))
+			TASK::TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(driver_to_marker_pilot, curr_veh, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, TEL_CHAUFFEUR_SPEED_VALUES[TelChauffeur_speed_IndexN],
+				driving_style, 5.0f); // 4 // 156 // 40.0f
+
+		if (PED::IS_PED_IN_ANY_HELI(playerPed))
+			TASK::TASK_HELI_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, TEL_CHAUFFEUR_SPEED_VALUES[TelChauffeur_speed_IndexN], -1.0, -1.0, 0,
+				TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index], -1.0, 32);
+
+		if (PED::IS_PED_IN_ANY_PLANE(playerPed)) {
+			planecurrspeed = ENTITY::GET_ENTITY_SPEED(curr_veh);
+			curr_roll = ENTITY::GET_ENTITY_ROLL(curr_veh);
+			curr_pitch = ENTITY::GET_ENTITY_PITCH(curr_veh);
+			curr_yaw = ENTITY::GET_ENTITY_HEADING(curr_veh);
+
+			if (TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index] < 1000) temp_dist = 1500;
+			if (TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index] > 999) temp_dist = TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index] + 1000;
+
+			if (planecurrspeed > 20 && my_coords.z < TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index] && altitude_reached == false) { 
+				if (curr_pitch < 20) ENTITY::SET_ENTITY_ROTATION(curr_veh, curr_pitch + 0.2, curr_roll, curr_yaw, 1, true);
+			}
+
+			if (my_coords.z > TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index]) altitude_reached = true;
+
+			if (my_coords.z > 102 && landing_gear_off == false) {
+				VEHICLE::CONTROL_LANDING_GEAR(curr_veh, 1);
+				landing_gear_off = true;
+			}
+
+			if (my_coords.z < 99 && landing_gear_off == true) {
+				VEHICLE::CONTROL_LANDING_GEAR(curr_veh, 2);
+				landing_gear_off = false;
+			}
+
+			if (planecurrspeed < 25 && VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING(curr_veh)) {
+				planecurrspeed = planecurrspeed + 0.4;
+				VEHICLE::SET_VEHICLE_FORWARD_SPEED(curr_veh, planecurrspeed);
+			}
+
+			if (altitude_reached == true && dist_to_land_diff > temp_dist - 1 && featureLandAtDestination)
+				TASK::TASK_PLANE_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, TEL_CHAUFFEUR_SPEED_VALUES[TelChauffeur_speed_IndexN], 0, 90, 2600, 300, FALSE);
+
+			if (altitude_reached == true && !featureLandAtDestination)
+				TASK::TASK_PLANE_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, TEL_CHAUFFEUR_SPEED_VALUES[TelChauffeur_speed_IndexN], 0, 90, 0,
+					TEL_CHAUFFEUR_ALTITUDE_VALUES[TelChauffeur_altitude_Index], FALSE);
+		}
+
+		if (featureLandAtDestination) {
+			if (PED::IS_PED_IN_ANY_HELI(playerPed) && tempdistance_x < 20 && tempdistance_y < 20) {
+				TASK::TASK_HELI_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 20, TEL_CHAUFFEUR_SPEED_VALUES[TelChauffeur_speed_IndexN], -1.0, -1.0, 0, 0, -1.0, 32);
+				if (ENTITY::HAS_ENTITY_COLLIDED_WITH_ANYTHING(curr_veh) && marker_been_set == true) {
+					TASK::CLEAR_PED_TASKS(driver_to_marker_pilot);
+					VEHICLE::SET_VEHICLE_ENGINE_ON(curr_veh, false, true, false);
+					TASK::TASK_LEAVE_VEHICLE(driver_to_marker_pilot, curr_veh, 4160);
+					marker_been_set = false;
+					blipDriveFound = false;
+				}
+			}
+
+			if (PED::IS_PED_IN_ANY_PLANE(playerPed) && dist_to_land_diff < temp_dist && altitude_reached == true) {
+				if (dist_to_land_diff > 399 && dist_to_land_diff < temp_dist) {
+					TASK::TASK_PLANE_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, 30, 0, 90, 0, 200, FALSE);
+					if (my_coords.z > 200) TASK::TASK_PLANE_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, 30, 0, 90, 0, -500, FALSE);
+				}
+
+				if (dist_to_land_diff < 400) TASK::TASK_PLANE_MISSION(driver_to_marker_pilot, curr_veh, 0, 0, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z, 4, 20, 0, 90, 0, -500, FALSE);
+
+				if (landing == false) {
+					TASK::TASK_PLANE_LAND(driver_to_marker_pilot, curr_veh, my_coords.x, my_coords.y, my_coords.z, coords_marker_to_drive_to.x, coords_marker_to_drive_to.y, coords_marker_to_drive_to.z);
+					landing = true;
+				}
+
+				if (ENTITY::HAS_ENTITY_COLLIDED_WITH_ANYTHING(curr_veh) && marker_been_set == true) {
+					TASK::CLEAR_PED_TASKS(driver_to_marker_pilot);
+					PED::DELETE_PED(&driver_to_marker_pilot);
+					blipDriveFound = false;
+					landing = false;
+					planecurrspeed = 0;
+					altitude_reached = false;
+					temp_dist = -1;
+					dist_to_land_diff = -1;
+					WAIT(10); // 1000
+					PED::SET_PED_INTO_VEHICLE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(curr_veh, 0, FALSE), curr_veh, -1);
+					marker_been_set = false;
+				}
+			}
+		}
+
+		marker_been_set = true;
+	}
+}
+///////////////////////////////////////////////////////////////////////////////////////

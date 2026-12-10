@@ -1,0 +1,22 @@
+{
+  "manifest": "gamehub/mod.json",
+  "out": "dist/com.gamehub.gtav.ent-1.0.0.zip",
+  "files": [
+    {
+      "from": "EnhancedNativeTrainer/bin/Release/ENT.ghmod.dll",
+      "to": "ENT.ghmod.dll"
+    },
+    {
+      "from": "EnhancedNativeTrainer/Documents/ent-config.xml",
+      "to": "ent-config.xml"
+    },
+    {
+      "from": "LICENSE.md",
+      "to": "LICENSE.md"
+    },
+    {
+      "from": "README_GAMEHUB.md",
+      "to": "README.md"
+    }
+  ]
+}

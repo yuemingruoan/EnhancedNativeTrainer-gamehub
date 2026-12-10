@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "package_id": "com.gamehub.gtav.ent",
+  "kind": "mod",
+  "version": "1.0.0",
+  "name": "Enhanced Native Trainer (GameHub Native)",
+  "description": "Enhanced Native Trainer for Grand Theft Auto V Legacy, ported directly to the GameHub Standard Native Mod ABI (gh_mod_api.h) with zero ScriptHookV dependency.",
+  "authors": ["Rob Pridham", "ENT Contributors", "Flying-Scotsman", "GameHub"],
+  "game": {
+    "id": "steam:271590"
+  },
+  "environment": {
+    "game_os": ["windows"],
+    "arches": ["x64"]
+  },
+  "requires_interfaces": {
+    "gamehub.plugin": "^1.0.0",
+    "gamehub.writeback": "^1.0.0"
+  },
+  "uses": {
+    "gamehub.plugin": [
+      {
+        "entry": "ENT.ghmod.dll",
+        "kind": "native",
+        "enabled_by_default": true
+      }
+    ],
+    "gamehub.writeback": [
+      {
+        "path": "ent-config.xml",
+        "root": "game_dir",
+        "subtree": false,
+        "persist": true
+      },
+      {
+        "path": "ent-db.db",
+        "root": "game_dir",
+        "subtree": false,
+        "persist": true
+      },
+      {
+        "path": "ent.log",
+        "root": "game_dir",
+        "subtree": false,
+        "persist": true
+      }
+    ]
+  }
+}
