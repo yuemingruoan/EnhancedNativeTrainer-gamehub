@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "name": "Enhanced Native Trainer (GameHub Native)",
   "description": "Enhanced Native Trainer for Grand Theft Auto V Legacy, ported directly to the GameHub Standard Native Mod ABI (gh_mod_api.h) with zero ScriptHookV dependency.",
-  "authors": ["时雨"],
+  "authors": ["Rob Pridham", "ENT Contributors", "Flying-Scotsman", "时雨"],
   "game": {
     "id": "steam:271590"
   },
