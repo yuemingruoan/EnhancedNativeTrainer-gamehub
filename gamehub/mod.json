@@ -2,9 +2,9 @@
   "schema_version": 1,
   "package_id": "com.gamehub.gtav.ent",
   "kind": "mod",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Enhanced Native Trainer (GameHub Native)",
-  "description": "Enhanced Native Trainer for Grand Theft Auto V Legacy, ported directly to the GameHub Standard Native Mod ABI (gh_mod_api.h) with zero ScriptHookV dependency.",
+  "description": "Enhanced Native Trainer for Grand Theft Auto V Legacy, ported directly to the GameHub Standard Native Mod ABI (gh_mod_api.h) with zero ScriptHookV dependency and automatic Simplified Chinese menu localization when GTA V runs in Chinese.",
   "authors": ["Rob Pridham", "ENT Contributors", "Flying-Scotsman", "时雨"],
   "game": {
     "id": "steam:271590"
@@ -15,6 +15,7 @@
   },
   "requires_interfaces": {
     "gamehub.plugin": "^1.0.0",
+    "gamehub.assets": "^1.0.0",
     "gamehub.writeback": "^1.0.0"
   },
   "uses": {
@@ -23,6 +24,12 @@
         "entry": "ENT.ghmod.dll",
         "kind": "native",
         "enabled_by_default": true
+      }
+    ],
+    "gamehub.assets": [
+      {
+        "dir": "assets",
+        "mount": "Enhanced Native Trainer"
       }
     ],
     "gamehub.writeback": [
@@ -40,6 +47,12 @@
       },
       {
         "path": "ent.log",
+        "root": "game_dir",
+        "subtree": false,
+        "persist": true
+      },
+      {
+        "path": "Enhanced Native Trainer/translation.ini",
         "root": "game_dir",
         "subtree": false,
         "persist": true

@@ -2722,6 +2722,10 @@ void ScriptMain(){
 	
 		clear_log_file();
 
+		write_text_to_log_file("Loading translations....");
+		load_translations();
+		write_text_to_log_file("Translations loaded");
+
 		write_text_to_log_file(IsEnhanced() ? "Running under GTA V Enhanced" : "Running under GTA V Legacy");
 
 		write_text_to_log_file("Trying to init storage");
@@ -2751,10 +2755,6 @@ void ScriptMain(){
 		write_text_to_log_file("Reading INI config....");
 		read_config_ini_file();
 		write_text_to_log_file("INI config read complete");
-
-		write_text_to_log_file("Loading translations....");
-		load_translations();
-		write_text_to_log_file("Translations loaded");
 
 		//UnlockAllObjects();
 
