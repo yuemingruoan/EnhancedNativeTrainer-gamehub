@@ -15,6 +15,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
 #include "script.h"
 #include "..\ui_support\menu_functions.h"
 #include "..\io\config_io.h"
+#include "..\io\translation.h"
 #include "..\io\controller.h"
 #include "..\debug\debuglog.h"
 #include "../memory/Scanner.h"
@@ -533,7 +534,7 @@ void fuel()
 					for (int i = 0; i < GAS_X.size(); i++) {
 						if (MISC::GET_DISTANCE_BETWEEN_COORDS(coords.x, coords.y, coords.z, GAS_X[i], GAS_Y[i], coords.z, false) < 12) {
 
-							HUD::SET_TEXT_FONT(4);
+							HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 							HUD::SET_TEXT_SCALE(0.0, 0.45);
 							HUD::SET_TEXT_PROPORTIONAL(1);
 							HUD::SET_TEXT_COLOUR(246, 255, 102, 255);
@@ -544,7 +545,7 @@ void fuel()
 							HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY("PRESS 'E' TO REFUEL");
 							HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.015, 0.015, 0);
 
-							HUD::SET_TEXT_FONT(4);
+							HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 							HUD::SET_TEXT_SCALE(0.0, 0.45);
 							HUD::SET_TEXT_PROPORTIONAL(1);
 							HUD::SET_TEXT_COLOUR(246, 255, 102, 255);
@@ -687,7 +688,7 @@ void fuel()
 					if (MISC::GET_DISTANCE_BETWEEN_COORDS(coords.x, coords.y, coords.z, coords2.x, coords2.y, coords2.z, false) < 3) {
 						int ammo = WEAPON::GET_AMMO_IN_PED_WEAPON(playerPed, WEAPON::GET_SELECTED_PED_WEAPON(playerPed));
 
-						HUD::SET_TEXT_FONT(4);
+						HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 						HUD::SET_TEXT_COLOUR(246, 255, 102, 255);
 						HUD::SET_TEXT_PROPORTIONAL(1);
 						HUD::SET_TEXT_OUTLINE();

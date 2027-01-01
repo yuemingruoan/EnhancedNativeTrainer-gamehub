@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package_id": "com.gamehub.gtav.ent",
   "kind": "mod",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Enhanced Native Trainer (GameHub Native)",
   "description": "Enhanced Native Trainer for Grand Theft Auto V Legacy, ported directly to the GameHub Standard Native Mod ABI (gh_mod_api.h) with zero ScriptHookV dependency and automatic Simplified Chinese menu localization when GTA V runs in Chinese.",
   "authors": ["Rob Pridham", "ENT Contributors", "Flying-Scotsman", "时雨"],

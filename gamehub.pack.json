@@ -1,6 +1,6 @@
 {
   "manifest": "gamehub/mod.json",
-  "out": "dist/com.gamehub.gtav.ent-1.0.1.zip",
+  "out": "dist/com.gamehub.gtav.ent-1.0.2.zip",
   "files": [
     {
       "from": "EnhancedNativeTrainer/bin/Release/ENT.ghmod.dll",

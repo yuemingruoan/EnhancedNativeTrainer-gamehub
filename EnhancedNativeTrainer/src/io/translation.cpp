@@ -21,6 +21,14 @@ static std::map<std::string, std::string> translations;
 static std::string translation_ini_path;
 static bool any_new_key_since_load = false;
 static bool using_bundled_translation = false;
+static bool chinese_translation_active = false;
+
+static bool contains_non_ascii(const std::string& s){
+	for(unsigned char c : s){
+		if(c >= 0x80) return true;
+	}
+	return false;
+}
 
 static std::string trim(const std::string& s){
 	size_t start = s.find_first_not_of(" \t\r\n");
@@ -105,6 +113,7 @@ void load_translations(){
 	translations.clear();
 	any_new_key_since_load = false;
 	using_bundled_translation = false;
+	chinese_translation_active = false;
 
 	std::string gameDir = gh_ent::GetGameDir();
 	std::string modDir = gh_ent::GetModDir();
@@ -125,6 +134,14 @@ void load_translations(){
 	for(const auto& candidate : userCandidates){
 		if(load_ini_file(candidate, loaded)){
 			translation_ini_path = candidate;
+			if(is_game_language_chinese()){
+				for(const auto& entry : translations){
+					if(contains_non_ascii(entry.second)){
+						chinese_translation_active = true;
+						break;
+					}
+				}
+			}
 			write_text_to_log_file("translation.ini loaded from " + candidate + ": " + std::to_string(loaded) + " entries");
 			return;
 		}
@@ -149,6 +166,7 @@ void load_translations(){
 		for(const auto& candidate : zhCandidates){
 			if(load_ini_file(candidate, loaded)){
 				using_bundled_translation = true;
+				chinese_translation_active = true;
 				write_text_to_log_file("Bundled Chinese translation loaded from " + candidate + ": " + std::to_string(loaded) + " entries");
 				return;
 			}
@@ -201,4 +219,15 @@ std::string tr(const std::string& key, const std::string& englishDefault){
 	translations.emplace(key, englishDefault);
 	save_translations();
 	return englishDefault;
+}
+
+bool is_chinese_translation_active(){
+	return chinese_translation_active;
+}
+
+int resolve_safe_text_font(int font){
+	if(chinese_translation_active && font != 0){
+		return 0;
+	}
+	return font;
 }

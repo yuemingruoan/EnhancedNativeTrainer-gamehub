@@ -16,6 +16,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
 #include "vehicles.h"
 #include <Psapi.h>
 #include "../utils.h"
+#include "../io/translation.h"
 #include "../memory/Scanner.h"
 #include <iterator>
 #include "..\ui_support\menu_functions.h"
@@ -1955,7 +1956,7 @@ void update_misc_features(BOOL playerExists, Ped playerPed){
 		}
 			
 		sprintf(fps_to_show_char_modifiable, "%d", fps);
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);

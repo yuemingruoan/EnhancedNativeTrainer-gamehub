@@ -13,6 +13,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
 #include "propplacement.h"
 #include <iomanip>
 #include "..\ui_support\menu_functions.h"
+#include "..\io\translation.h"
 #include "..\common\toggle_feature.h"
 #include "script.h"
 
@@ -935,7 +936,7 @@ void update_time_features(Player player){
 		if (currSecs == 8) seconds_to_show_char = "08";
 		if (currSecs == 9) seconds_to_show_char = "09";
 		// hours
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);
@@ -947,7 +948,7 @@ void update_time_features(Player player){
 		else HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(hours_to_show_char);
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.185, 0);
 		// :
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);
@@ -958,7 +959,7 @@ void update_time_features(Player player){
 		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(":");
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.013, 0.185, 0);
 		// mins
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);
@@ -970,7 +971,7 @@ void update_time_features(Player player){
 		else HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(minutes_to_show_char);
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.017, 0.185, 0);
 		// :
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);
@@ -981,7 +982,7 @@ void update_time_features(Player player){
 		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(":");
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.027, 0.185, 0);
 		// secs
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 255);
@@ -1021,7 +1022,7 @@ void update_time_features(Player player){
 		if (day == 6) week_to_show_char = "Saturday";
 
 		// day of the week
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 100);
@@ -1032,7 +1033,7 @@ void update_time_features(Player player){
 		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(week_to_show_char);
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.210, 0);
 		// day of the month
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 100);
@@ -1044,7 +1045,7 @@ void update_time_features(Player player){
 		else HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(hours_to_show_char);
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.230, 0);
 		// month of the year
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 100);
@@ -1055,7 +1056,7 @@ void update_time_features(Player player){
 		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(month_to_show_char);
 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.250, 0);
 		// year of the century
-		HUD::SET_TEXT_FONT(4);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 		HUD::SET_TEXT_SCALE(0.0, 0.45);
 		HUD::SET_TEXT_PROPORTIONAL(1);
 		HUD::SET_TEXT_COLOUR(255, 242, 0, 100);

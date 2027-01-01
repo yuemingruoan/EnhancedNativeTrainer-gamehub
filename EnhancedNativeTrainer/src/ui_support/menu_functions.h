@@ -675,7 +675,7 @@ inline void draw_menu_header_line(std::string caption, float lineWidth, float li
 	// this is how it's done in original scripts
 
 	// text upper part
-	HUD::SET_TEXT_FONT(fontHeader);
+	HUD::SET_TEXT_FONT(resolve_safe_text_font(fontHeader));
 	HUD::SET_TEXT_SCALE(0.0, text_scale);
 	HUD::SET_TEXT_COLOUR(ENTColor::colsMenu[0].rgba[0], ENTColor::colsMenu[0].rgba[1], ENTColor::colsMenu[0].rgba[2], ENTColor::colsMenu[0].rgba[3]);
 	HUD::SET_TEXT_CENTRE(0);
@@ -705,7 +705,7 @@ inline void draw_menu_header_line(std::string caption, float lineWidth, float li
 	if(pageCount > 1){
 		std::string pageIndicator = " ~HUD_COLOUR_MENU_YELLOW~" + std::to_string(curPage) + tr("Common.PageOfPage", "~HUD_COLOUR_GREYLIGHT~ of ~HUD_COLOUR_MENU_YELLOW~") + std::to_string(pageCount);
 
-		HUD::SET_TEXT_FONT(fontHeader);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(fontHeader));
 		HUD::SET_TEXT_SCALE(0.0, text_scale);
 		//HUD::SET_TEXT_COLOUR(ENTColor::colsMenu[2].rgba[0], ENTColor::colsMenu[2].rgba[1], ENTColor::colsMenu[2].rgba[2], ENTColor::colsMenu[2].rgba[3]); just in case this is ever made to be customizable, I'll leave this here
 		HUD::SET_TEXT_RIGHT_JUSTIFY(1);

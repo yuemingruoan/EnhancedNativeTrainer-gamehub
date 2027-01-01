@@ -15,6 +15,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
 #include "area_effect.h"
 #include "prison_break.h"
 #include "road_laws.h"
+#include "../io/translation.h"
 #include <set>
 #include <iostream>
 #include <vector>
@@ -275,7 +276,7 @@ void prison_break()
 					if (mins == 9) minutes_to_show_char = "09";
 				}
 
-				HUD::SET_TEXT_FONT(4);
+				HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 				HUD::SET_TEXT_SCALE(0.0, 0.45);
 				HUD::SET_TEXT_PROPORTIONAL(1);
 				HUD::SET_TEXT_COLOUR(255, 255, 255, 255);
@@ -288,7 +289,7 @@ void prison_break()
 				HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.008, 0.65, 0);
 				GRAPHICS::DRAW_RECT(0.0, 0.665, 0.1, 0.05, 10, 10, 10, 25, FALSE);
 
-				HUD::SET_TEXT_FONT(4);
+				HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 				HUD::SET_TEXT_SCALE(0.0, 0.45);
 				HUD::SET_TEXT_PROPORTIONAL(1);
 				HUD::SET_TEXT_COLOUR(255, 255, 255, 255);
@@ -300,7 +301,7 @@ void prison_break()
 				HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.020, 0.65, 0);
 				GRAPHICS::DRAW_RECT(0.0, 0.665, 0.1, 0.05, 10, 10, 10, 25, FALSE);
 
-				HUD::SET_TEXT_FONT(4);
+				HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 				HUD::SET_TEXT_SCALE(0.0, 0.45);
 				HUD::SET_TEXT_PROPORTIONAL(1);
 				HUD::SET_TEXT_COLOUR(255, 255, 255, 255);
