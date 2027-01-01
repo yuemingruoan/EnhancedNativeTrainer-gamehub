@@ -87,7 +87,7 @@ void draw_menu_line(std::string caption, float lineWidth, float lineHeight, floa
 
 	// text upper part
 	if(title){
-		HUD::SET_TEXT_FONT(fontHeader);
+		HUD::SET_TEXT_FONT(resolve_safe_text_font(fontHeader));
 	}
 	else{
 		HUD::SET_TEXT_FONT(fontItem);

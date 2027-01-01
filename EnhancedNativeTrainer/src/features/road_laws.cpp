@@ -16,6 +16,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
 #include "script.h"
 #include "..\ui_support\menu_functions.h"
 #include "..\io\config_io.h"
+#include "..\io\translation.h"
 #include "..\debug\debuglog.h"
 #include "area_effect.h"
 #include <fstream>
@@ -1037,7 +1038,7 @@ void most_wanted()
 			
 			if (featurePlayerNoSwitch && PLAYER::GET_PLAYER_WANTED_LEVEL(PLAYER::PLAYER_ID()) < VEH_STARSPUNISH_VALUES[mostwanted_level_enable] && added_already == true) PAD::DISABLE_CONTROL_ACTION(2, 19, true);
 			if (added_already == true && !CUTSCENE::IS_CUTSCENE_PLAYING()) {
-				HUD::SET_TEXT_FONT(4);
+				HUD::SET_TEXT_FONT(resolve_safe_text_font(4));
 				HUD::SET_TEXT_SCALE(0.0, 0.45);
 				HUD::SET_TEXT_PROPORTIONAL(1);
 				HUD::SET_TEXT_COLOUR(255, 255, 255, 255);
